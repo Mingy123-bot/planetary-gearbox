@@ -5,9 +5,9 @@
 # NO FLOOR, NO SLICER SUPPORTS: every part of the train starts on the bed.
 #   z 0 .. 2.5    sun + 3 planets (bed footprint = their full gear discs)
 #   z 0 .. 2.9    ring: 48 internal teeth, part of the frame
-#   z 3.3 .. 11.5 carrier: 3 bars along the triangle edges between the planet pads (first
-#                 layer = a triangular outline only, nothing over the sun; 45 deg cone cut
-#                 r+z=ZC grows them inward into a 12T output gear, top 11.5, Ø8.6 bore)
+#   z 3.3 .. 5.5  carrier bars: 3 straight rectangles along the triangle edges, pad to pad
+#   z 4.65 .. 11.5 output knob: Ø19 with 12 grooves, on a 45 deg cone growing in from the bars
+#                 (r+z = 14.15), Ø8.6 bore keeps the sun's knob captive
 #   z 0 .. 7.1    frame: knurled ring + 48T internal gear, plain bore above the teeth
 #   z -> 17.9     sun input knob.  overall dia 88 x 17.9 tall. One piece print, no supports.
 # No tabs. The carrier now rests on the gear tops (no blade reaches the frame) and nothing
@@ -101,18 +101,21 @@ planet2 = planet2 | color(0.85,0.62,0.2)
 planet3 = planet3 | color(0.85,0.62,0.2)
 
 # ---------- carrier (output) ----------
-# skeletal: the first layer is 3 bars only, one along each edge of the triangle joining the
-# planet centres - a triangular outline that bridges pad-to-pad, nothing above the sun.
-# everything below a 45 deg cone r + z = ZC is cut away, so the bars' inner edges tilt inwards
-# as they rise and close into the output gear (12T, same profile as the sun).
-ZC = PL0 + TIPS + 0.3     # 45 deg cone apex: bars' inner edge at the first layer sits 0.3 clear of the sun's tips
-_bar = box(2*C*cos(30*pi/180), 4.0, PL1-PL0, at=(0, 0, (PL0+PL1)/2))
-carrier = cyl(ROOTS-0.1, HB-PL0, z0=PL0, segs=96)
-carrier = carrier | add(radial(extrude2d(_ts, PL0, HB), ZS))
-carrier = carrier | add((_bar | rot(0,0,150) | move(C/4, C*cos(30*pi/180)/2, 0)) | radial(3))
+# skeletal: first layer = 3 straight bars (one per triangle edge, pad-to-pad, 4 mm wide - the
+# inner edge at r 9.25 overlaps the sun's tips by 1.25 mm, but the bridge stays a straight line
+# and nothing is printed over the sun's centre). Above the bars a 45 deg cone r + z = ZK grows
+# inward from the bars' inner edges and carries the output knob: Ø19 with 12 grooves, like the
+# input knob. 3 pins stand on the bed through the planet bores into the pads.
+_BW = 5.0                 # bar width: inner edge at r 8.75 (1.75 over the sun's tips), 0.75 under the knob
+_BH = 2.2                 # bar height
+_RIN = C/2 - _BW/2
+ZK = PL0 + _BH + _RIN     # cone apex: the surface passes through the bars' inner edge at bar top
+_bar = box(2*C*cos(30*pi/180), _BW, _BH, at=(0, 0, PL0+_BH/2))
+carrier = _bar | rot(0,0,150) | move(C/4, C*cos(30*pi/180)/2, 0) | radial(3)
+carrier = carrier | add(cyl(9.5, HB-PL0, z0=PL0, segs=96) | cut(revolve([(0,0),(ZK,0),(0,ZK)], segs=128)))
 carrier = carrier | add(cyl(4.7, PL1-PL0, z0=PL0, segs=48) | radial(3, r=C))
 carrier = carrier | add(revolve([(0,0),(4.7,0),(4.7,0.5),(3.7,1.5),(3.7,PL1),(0,PL1)], segs=48) | radial(3, r=C))
-carrier = carrier | cut(revolve([(0,0),(ZC,0),(0,ZC)], segs=128))
+carrier = carrier | cut(cyl(0.9, HB-6.5, z0=6.5, segs=24) | radial(12, r=9.8))
 carrier = carrier | cut(cyl(4.3, HB-PL0+2, z0=PL0-1, segs=64))
 carrier = carrier | color(0.82,0.35,0.16)
 
