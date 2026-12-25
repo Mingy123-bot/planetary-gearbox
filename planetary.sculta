@@ -5,14 +5,13 @@
 # NO FLOOR, NO SLICER SUPPORTS: every part of the train starts on the bed.
 #   z 0 .. 7.6    sun + 3 planets (bed footprint = their full gear discs)
 #   z 0 .. 8.0    ring: 48 internal teeth, part of the frame
-#   z 8.0 .. 8.4  frame thrust ledge (r 35.4..38) the carrier rim lands on
-#   z 8.8 .. 10.4 carrier as printed (hub + 3 arms + rim + 3 pins), 1.2 above the gears
-#                 -> drops 0.4 onto the ledge: final gap over the gears 0.8
-#   z 10.8 .. 12.8 frame top lip overhangs the carrier rim (45 deg, self-supporting)
+#   z 8.4 .. 10.0 carrier as printed: hub + 3 blades (r 5..37.8) + 3 pins, 0.8 above the gears
+#                 -> drops 0.4 onto the ring-gear tooth tops: final gap over the gears 0.4
+#   z 10.2 .. 12.2 frame top lip overhangs the blade ends (45 deg, self-supporting)
 #   overall dia 88 x 23.0 tall. One piece print, no supports, no fasteners.
-# The carrier's first layer is 1.2 mm above the gear tops, so it is laid on 9 breakaway tabs
-# (0.8 mm columns, one on the sun and two per planet) and the 3 pins; the first turn of the
-# input knob shears the tabs (sun 5x, planets 1.67x relative to the carrier).
+# The carrier's first layer is 0.8 mm above the gear tops, so it is laid on 6 breakaway tabs
+# (0.9 mm columns at the two outer corners of each blade) and the 3 pins; the first turn of
+# the input knob shears the tabs (sun 5x, planets 1.67x relative to the carrier).
 units("mm")
 
 M   = 1.5
