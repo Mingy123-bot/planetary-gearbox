@@ -47,8 +47,8 @@ Requires only `npx -y sculta-3d`. Outputs:
 | 0 … 7.1 | frame: knurled ring, 48T internal gear, plain bore above the teeth | no lip, no notch |
 | → 17.9 | sun shaft Ø8 → Ø12 knob (10 flutes) | **input** knob, pokes out of the carrier bore |
 
-**Nothing needs support.** Every wall is vertical except two 45° cones (the sun's knob and the
-carrier's underside chamfer), and every part starts on the bed:
+**Nothing needs support.** Every wall is vertical except 45° cones (the sun's knob, the
+carrier's underside and the output gear's underside), and every part starts on the bed:
 
 - **Gears on the bed** — sun, planets and ring teeth all start at z 0; no gear has a first
   layer over air.
