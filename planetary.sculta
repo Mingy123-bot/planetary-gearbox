@@ -5,11 +5,9 @@
 # NO FLOOR, NO SLICER SUPPORTS: every part of the train starts on the bed.
 #   z 0 .. 2.5    sun + 3 planets (bed footprint = their full gear discs)
 #   z 0 .. 2.9    ring: 48 internal teeth, part of the frame
-#   z 3.3 .. 4.9  carrier plate: triangle, vertices = the 3 planet centres (r 22.5), each
-#                 vertex padded to cover the planet bore; underside chamfered 45 deg; 3 pins
-#                 stand on the bed up into the pads
-#   z 4.9 .. 11.5 carrier knob: plain Ø19 cylinder on the plate (Ø8.6 centre bore keeps the
-#                 sun's knob captive) — no triangle above the pads
+#   z 3.3 .. 11.5 carrier: 3 bars along the triangle edges between the planet pads (first
+#                 layer = a triangular outline only, nothing over the sun; 45 deg cone cut
+#                 r+z=ZC grows them inward into a 12T output gear, top 11.5, Ø8.6 bore)
 #   z 0 .. 7.1    frame: knurled ring + 48T internal gear, plain bore above the teeth
 #   z -> 17.9     sun input knob.  overall dia 88 x 17.9 tall. One piece print, no supports.
 # No tabs. The carrier now rests on the gear tops (no blade reaches the frame) and nothing
@@ -103,18 +101,18 @@ planet2 = planet2 | color(0.85,0.62,0.2)
 planet3 = planet3 | color(0.85,0.62,0.2)
 
 # ---------- carrier (output) ----------
-# triangle whose 3 vertices sit on the planet centres; each vertex pad covers that planet's
-# bore (the pin goes through it). underside chamfered 45 deg so the first layer is a smaller
-# triangle, not a 39 mm-wide sheet over air. centre bore r4.3 keeps the sun's knob captive.
-_TR  = C
-_TR0 = C-3.2          # inset so the 45 deg chamfer spans PL0..PL1
-_tri  = [(_TR,0), (_TR*cos(2*pi/3), _TR*sin(2*pi/3)), (_TR*cos(4*pi/3), _TR*sin(4*pi/3))]
-_tri0 = [(_TR0,0), (_TR0*cos(2*pi/3), _TR0*sin(2*pi/3)), (_TR0*cos(4*pi/3), _TR0*sin(4*pi/3))]
-carrier = extrude2d(_tri, PL0, PL1)
-carrier = carrier | intersect(loft([(PL0, _tri0), (PL1, _tri)]))
-carrier = carrier | add(cyl(9.5, HB-PL1, z0=PL1, segs=96))          # output knob: plain cylinder above the plate
+# skeletal: the first layer is 3 bars only, one along each edge of the triangle joining the
+# planet centres - a triangular outline that bridges pad-to-pad, nothing above the sun.
+# everything below a 45 deg cone r + z = ZC is cut away, so the bars' inner edges tilt inwards
+# as they rise and close into the output gear (12T, same profile as the sun).
+ZC = PL0 + TIPS + 0.3     # 45 deg cone apex: bars' inner edge at the first layer sits 0.3 clear of the sun's tips
+_bar = box(2*C*cos(30*pi/180), 4.0, PL1-PL0, at=(0, 0, (PL0+PL1)/2))
+carrier = cyl(ROOTS-0.1, HB-PL0, z0=PL0, segs=96)
+carrier = carrier | add(radial(extrude2d(_ts, PL0, HB), ZS))
+carrier = carrier | add((_bar | rot(0,0,150) | move(C/4, C*cos(30*pi/180)/2, 0)) | radial(3))
 carrier = carrier | add(cyl(4.7, PL1-PL0, z0=PL0, segs=48) | radial(3, r=C))
 carrier = carrier | add(revolve([(0,0),(4.7,0),(4.7,0.5),(3.7,1.5),(3.7,PL1),(0,PL1)], segs=48) | radial(3, r=C))
+carrier = carrier | cut(revolve([(0,0),(ZC,0),(0,ZC)], segs=128))
 carrier = carrier | cut(cyl(4.3, HB-PL0+2, z0=PL0-1, segs=64))
 carrier = carrier | color(0.82,0.35,0.16)
 

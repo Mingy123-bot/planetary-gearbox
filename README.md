@@ -42,8 +42,8 @@ Requires only `npx -y sculta-3d`. Outputs:
 | 0 … 2.5 | sun, 3 planets | **on the bed**: bed footprint = the full gear disc |
 | 0 … 2.9 | ring (48T internal), part of the frame | ring teeth printed from z 0 too |
 | 0 … 5.5 | 3 pins, part of the carrier | stand on the bed inside the planet bores |
-| 3.3 … 4.9 | carrier underside: 45° chamfer, three vertex pads, centre bore | chamfered from an inset triangle to the full one |
-| 4.9 … 11.5 | carrier knob: plain **Ø19 cylinder** on the plate | **output**: the triangle stops at the plate |
+| 3.3 … 4.9 | **carrier bars**: 3 rectangles, one along each triangle edge pad-to-pad | shape below is cut by a 45° cone (r + z = 14.1) |
+| 3.3 … 11.5 | carrier centre: 12T **output gear** (same profile as the sun), Ø8.6 bore | cone cut grows the bars inward into it |
 | 0 … 7.1 | frame: knurled ring, 48T internal gear, plain bore above the teeth | no lip, no notch |
 | → 17.9 | sun shaft Ø8 → Ø12 knob (10 flutes) | **input** knob, pokes out of the carrier bore |
 
@@ -52,26 +52,31 @@ carrier's underside chamfer), and every part starts on the bed:
 
 - **Gears on the bed** — sun, planets and ring teeth all start at z 0; no gear has a first
   layer over air.
-- **Carrier = a 1.6 mm triangular plate + a plain Ø19 cylinder on top**, no blades, no ring.
-  The triangle's vertices sit on the three planet centres (r 22.5) and each vertex has a Ø9.4
-  pad covering that planet's bore; the 3 pins stand on the bed through the bores up into the
-  pads. Plate underside chamfered 45° from an inset triangle (r 19.3) so the first layer over
-  air is a small triangle. Above the pads / plate top (z 4.9) there is **no triangle** — just
-  the cylinder, which is what you turn. `g=1` in the eval output — one shell.
+- **Carrier = skeletal triangular frame + 12T output gear.** The first layer is three
+  **bars** (one rectangle per triangle edge, 2.45 mm wide as sliced) running pad-to-pad, i.e. a
+  triangular outline bridged between the planets, with **nothing above the sun** — the bars'
+  inner edges sit at r 10.8, 0.3 clear of the sun's tooth tips. Below the layer plane everything
+  is cut by a **45° cone** `r + z = 14.1`: as it rises, each bar's inner edge tilts inward and
+  the three of them close into the centre, which is the **12T gear-shaped output knob**
+  (m 1.5, same involute profile as the sun, Ø21 tips, Ø14.25 roots, Ø8.6 bore).
+  The 3 pins stand on the bed through the planet bores and into the pads.
+- **No overhangs over the sun**: at z 3.3 the nearest carrier material is at r 10.8, and
+  everything inward of that is a 45° slope up to the gear's root radius (z ≈ 7).
 - **Sun retention**: the Ø8.6 centre bore of the triangle takes the sun's shaft; the sun's Ø12
   knob (cone r 4→6) cannot pass it.
 - **Planet retention**: each planet's bore has a 45° bottom shoulder (r 5.0 → 4.0) over the pin's
   Ø9.4 head.
 - The carrier is centred by the Ø8.6 bore on the sun's shaft and by the 3 pins in the planet
-  bores; planets float 0.3 mm radially on their pins and self-centre.
-- Grip the knurled frame, turn the **Ø12 grey knob** (sun, input) — the **orange Ø19 cylinder**
+  bores; planets float 0.3 mm radially on their pins and self-centre. (`g=` in the eval output
+  is genus, not shell count: `g=4` = centre bore + the 3 slits between bars and gear.)
+- Grip the knurled frame, turn the **Ø12 grey knob** (sun, input) — the **orange 12T gear**
   (carrier, output) turns 5× slower: 5 turns in = 1 turn out.
 
 **Two consequences of cutting the blades back** (they used to reach the frame):
 
 - **No axial capture any more.** The train (carrier + sun + planets) is held together by the
   bore/knob and pin-head shoulders, but nothing holds it *into* the frame — lift the triangle
-  and the whole train comes out. The frame's 45° lip was removed with them.
+  and the whole train comes out. The frame's 45° lip was removed with the blades.
 - **The carrier rests on the gears.** With no blade ends to land on the ring-gear tooth tops,
   the plate drops 0.8 onto the sun and planet tooth tops, so the output drags slightly on the
   sun. If that bothers you, say so — a small fixed-frame seat has to be added back.
@@ -90,7 +95,8 @@ carrier's underside chamfer), and every part starts on the bed:
 - **retention probes** (in-source; an empty intersection aborts the build): sun pushed down
   3 mm → caught by its knob cone in the centre bore; sun lifted 2 mm → caught by the carrier
   underside; planet pushed down 3 mm → caught by the pin head. All three intersect as required.
-- exported STL: 17 178 tris, 0 non-manifold edges, min z = 0.00, 18.8 cm³ (Ø88 × 17.9); carrier is 1 shell
+- exported STL: 18 638 tris, 0 non-manifold edges, min z = 0.00, 17.8 cm³ (Ø88 × 17.9)
+- carrier first layer (probed at z 3.3–3.5): 3 bars + pads + pins only, 534 mm², nothing inside r 10.8
 
 ## How to print
 
@@ -107,7 +113,8 @@ carrier's underside chamfer), and every part starts on the bed:
   printed-polymer backlash, planets float 0.3 mm radially on their pins.
 - Teeth are involute flanks truncated to a flat tip (no tip rounding), no root fillet, no
   profile shift. Contact ratio ≈ 1.6, fine for a hand-driven demo.
-- The carrier prints 0.8 mm above the gear tops on its 3 bed-standing pins and a small 45°
-  chamfered triangle; after the drop it rests on the gear tops (see the consequences above).
+- The carrier prints 0.8 mm above the gear tops: its first layer is only 3 bars (bridges
+  pad-to-pad, 39 mm) plus pads and the 3 bed-standing pins; everything else grows at 45° from
+  the cone. After the drop it rests on the gear tops (see the consequences above).
 - Knurls are straight vertical flutes cut with cylinder booleans; knobs are single-piece with
   their shafts.
