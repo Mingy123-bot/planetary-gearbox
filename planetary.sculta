@@ -1,8 +1,18 @@
 # Print-in-place planetary gearbox (sun in -> carrier out, ring = fixed frame)
 # Ratio: 1 + Zr/Zs = 1 + 48/12 = 5.000 : 1     (ring fixed, sun input, carrier output)
 # Kinematics: Zr = Zs + 2*Zp -> 48 = 12 + 2*18 ; 3 planets at 120deg: (Zs+Zp)/3 = 10 integer
-# Z stack (mm): floor 0..2.8 | gears 3.2..11.2 | carrier plate 11.6..13.2 | frame top 15.7
-# Overall: dia 88 x 25.1 tall. One piece print, no supports, no fasteners.
+#
+# NO FLOOR, NO SLICER SUPPORTS: every part of the train starts on the bed.
+#   z 0 .. 7.6    sun + 3 planets (bed footprint = their full gear discs)
+#   z 0 .. 8.0    ring: 48 internal teeth, part of the frame
+#   z 8.0 .. 8.4  frame thrust ledge (r 35.4..38) the carrier rim lands on
+#   z 8.8 .. 10.4 carrier as printed (hub + 3 arms + rim + 3 pins), 1.2 above the gears
+#                 -> drops 0.4 onto the ledge: final gap over the gears 0.8
+#   z 10.8 .. 12.8 frame top lip overhangs the carrier rim (45 deg, self-supporting)
+#   overall dia 88 x 23.0 tall. One piece print, no supports, no fasteners.
+# The carrier's first layer is 1.2 mm above the gear tops, so it is laid on 9 breakaway tabs
+# (0.8 mm columns, one on the sun and two per planet) and the 3 pins; the first turn of the
+# input knob shears the tabs (sun 5x, planets 1.67x relative to the carrier).
 units("mm")
 
 M   = 1.5
@@ -23,15 +33,19 @@ ROOTP = RPP - 1.25*M
 TIPR  = RPR - 1.0*M
 ROOTR = 38.0
 C   = RPS + RPP
-G0=3.2
-G1=11.2
-RF=2.8
-PL0=11.6
-PL1=13.2
-FT=15.7
+JS=7.6          # sun / planet gear top
+JR=8.0          # ring gear top
+KBT=8.4         # thrust ledge top
+PL0=8.8         # carrier underside as printed (drops 0.4 onto the ledge)
+PL1=10.4        # carrier plate top
+FT=12.8         # frame top
+HB=16.6         # carrier hub (output knob) top
 RO=44
 RK=42.4
 NFL=44
+RIN=35.4        # carrier rim inner = thrust ledge inner
+ROUT=37.8       # carrier rim outer (0.2 inside the frame bore)
+RIMY=9.0        # arm width
 
 def invf(a)=tan(a)-a
 def SI(j)=j if j<=NS else 2*NS+1-j
@@ -59,31 +73,31 @@ _ts = [(RstU(SI(j),RGS,RBS,TIPS)*cos(SG(j)*hU(SI(j),RGS,RBS,TIPS,RPS,P4S,HBS)), 
 _tp = [(RstU(SI(j),RGP,RBP,TIPPP)*cos(SG(j)*hU(SI(j),RGP,RBP,TIPPP,RPP,P4P,HBP)), RstU(SI(j),RGP,RBP,TIPPP)*sin(SG(j)*hU(SI(j),RGP,RBP,TIPPP,RPP,P4P,HBP))) for j in range(2*NS+2)]
 _tring = [(RstI(SI(j),TIPR,ROOTR+0.4)*cos(SG(j)*hI(RstI(SI(j),TIPR,ROOTR+0.4),RPR,P4R,RBR)), RstI(SI(j),TIPR,ROOTR+0.4)*sin(SG(j)*hI(RstI(SI(j),TIPR,ROOTR+0.4),RPR,P4R,RBR))) for j in range(2*NS+2)]
 
-_tsolid = extrude2d(_ts, G0, G1)
-_tpsolid= extrude2d(_tp, G0, G1)
-_trsolid= extrude2d(_tring, G0, G1)
+_tsolid = extrude2d(_ts, 0, JS)
+_tpsolid= extrude2d(_tp, 0, JS)
+_trsolid= extrude2d(_tring, 0, JR)
 
 # ---------- frame (ring gear, fixed) ----------
 _kpt = [ ( (RO if k%2==0 else RK)*cos(k*pi/NFL), (RO if k%2==0 else RK)*sin(k*pi/NFL) ) for k in range(2*NFL) ]
 frame = extrude2d(_kpt, 0, FT)
-frame = frame | cut(cyl(ROOTR, 13.7-RF+0.2, z0=RF, segs=128))
-frame = frame | cut(cone(ROOTR, ROOTR-3.0, 3.0, z0=13.7, segs=128))
+frame = frame | cut(cyl(ROOTR, 14.5, z0=-0.5, segs=128))
+frame = frame | cut(cone(ROOTR, ROOTR-3.0, 3.0, z0=10.8, segs=128))
 frame = frame | add(radial(_trsolid, ZR))
-frame = frame | cut(revolve([(0,-0.5),(5.8,-0.5),(5.8,0.8),(4.3,2.35),(4.3,RF+0.5),(0,RF+0.5)], segs=96))
+frame = frame | add(cyl(ROOTR, KBT-JR, z0=JR, segs=128) | cut(cyl(RIN, KBT-JR+2, z0=JR-1, segs=128)))
 frame = frame | cut(box(4.0, 3.0, 1.0, at=(0,40,FT-0.25)))
-frame = frame | color(0.24,0.27,0.32)
+frame = frame | color(0.27,0.30,0.36)
 
 # ---------- sun gear (input) ----------
-sun = cyl(ROOTS-0.1, G1-G0, z0=G0, segs=96)
+sun = cyl(ROOTS-0.1, JS, z0=0, segs=96)
 sun = sun | add(radial(_tsolid, ZS))
-sun = sun | add(revolve([(0,0),(5.5,0),(5.5,0.8),(4.0,2.35),(4.0,19.1),(6.0,21.1),(6.0,25.1),(0,25.1)], segs=96))
-sun = sun | cut(cyl(0.9, 4.0, z0=21.0, segs=24) | radial(10, r=6.3))
+sun = sun | add(revolve([(0,0),(4.0,0),(4.0,17.0),(6.0,19.0),(6.0,23.0),(0,23.0)], segs=96))
+sun = sun | cut(cyl(0.9, 4.0, z0=19.0, segs=24) | radial(10, r=6.3))
 sun = sun | color(0.78,0.79,0.82)
 
 # ---------- planet proto (3 copies) ----------
-_pl = cyl(ROOTP-0.1, G1-G0, z0=G0, segs=64)
+_pl = cyl(ROOTP-0.1, JS, z0=0, segs=64)
 _pl = _pl | add(radial(_tpsolid, ZP))
-_pl = _pl | cut(cyl(4.0, G1-G0+2, z0=G0-1))
+_pl = _pl | cut(revolve([(0,-0.5),(5.0,-0.5),(5.0,0.6),(4.0,1.6),(4.0,JS+1),(0,JS+1)], segs=64))
 # phase: space faces -X (toward sun); planet centre at (C,0)
 _PP = 180 + 180/ZP
 
@@ -95,19 +109,17 @@ planet2 = planet2 | color(0.85,0.62,0.2)
 planet3 = planet3 | color(0.85,0.62,0.2)
 
 # ---------- carrier (output) ----------
-carrier = extrude2d(circle2d(37.8, segs=128), PL0, PL1)
-carrier = carrier | cut(cyl(35.4, PL1-PL0+2, z0=PL0-1, segs=128))
-carrier = carrier | add(cyl(6.5, PL1-PL0, z0=PL0, segs=64))
-carrier = carrier | add(box(28, 9, PL1-PL0, at=(19,0,(PL0+PL1)/2)) | radial(3))
-carrier = carrier | add(cyl(3.7, PL1-3.2, z0=3.2, segs=48) | radial(3, r=C))
-carrier = carrier | add(cone(6.5, 8.5, 2.0, z0=13.0, segs=64))
-carrier = carrier | add(cyl(8.5, 4.0, z0=14.8, segs=64))
-carrier = carrier | cut(cyl(4.3, 10.0, z0=11.0, segs=64))
-carrier = carrier | cut(cyl(0.8, 4.0, z0=15.0, segs=24) | radial(12, r=8.8))
+carrier = extrude2d(circle2d(ROUT, segs=128), PL0, PL1)
+carrier = carrier | cut(cyl(RIN, PL1-PL0+2, z0=PL0-1, segs=128))
+carrier = carrier | add(cyl(9.5, HB-PL0, z0=PL0, segs=96))
+carrier = carrier | add(box(28, RIMY, PL1-PL0, at=(19,0,(PL0+PL1)/2)) | radial(3))
+carrier = carrier | add(revolve([(0,0),(4.7,0),(4.7,0.5),(3.7,1.5),(3.7,PL1),(0,PL1)], segs=48) | radial(3, r=C))
+carrier = carrier | cut(cyl(4.3, HB-PL0+2, z0=PL0-1, segs=64))
+carrier = carrier | cut(cyl(0.8, 4.4, z0=12.6, segs=24) | radial(12, r=9.8))
 carrier = carrier | add(box(20, 3.0, 0.9, at=(22,0,PL1+0.25)))
 carrier = carrier | color(0.82,0.35,0.16)
 
-# ---------- verification ----------
+# ---------- verification (carrier WITHOUT the breakaway tabs) ----------
 clearance(frame, carrier)
 clearance(frame, sun)
 clearance(frame, planet1)
@@ -115,12 +127,22 @@ clearance(frame, planet2)
 clearance(frame, planet3)
 clearance(carrier, sun)
 clearance(carrier, planet1)
+clearance(carrier, planet2)
+clearance(carrier, planet3)
 clearance(sun, planet1)
 clearance(sun, planet2)
 clearance(sun, planet3)
 clearance(planet1, planet2)
 clearance(planet2, planet3)
 clearance(planet1, planet3)
+
+# ---------- retention proofs: each probe MUST intersect (an empty result aborts the eval) ----------
+# planet drops 3 mm -> caught by the pin head (planet bore shoulder r5 -> r4 at z1.6)
+_ret_p = carrier | intersect(planet1 | move(0,0,-3))
+# sun drops 3 mm -> its knob cone (r4 -> r6) seats in the hub bore r4.3
+_ret_sd = carrier | intersect(sun | move(0,0,-3))
+# sun lifts 2 mm -> its gear top (z7.6) hits the carrier underside (z8.8)
+_ret_su = carrier | intersect(sun | move(0,0,2))
 
 # ---------- kinematic check: real conjugate motion, ring(fixed) -> sun 5x carrier ----------
 _p=1.25
@@ -183,3 +205,9 @@ _kd5 = _pl | rot(0,0,_PP+_sp) | move(C*cos(240*pi/180),C*sin(240*pi/180),0) | ro
 clearance(_ks5, frame); clearance(_ks5, _ka5); clearance(_ks5, _kb5)
 clearance(_ka5, frame); clearance(_kb5, frame); clearance(_kd5, frame)
 clearance(_kc5, _ks5); clearance(_kc5, _ka5); clearance(_kc5, frame)
+
+# ---------- breakaway tabs (fused to the carrier + the gear it sits on, ON PURPOSE) ----------
+# 0.6 mm columns from the gear tops (z 7.6) up into the carrier (z 9.2): 4 per arm,
+# at r = 8 (on the sun) and r = 12, 16, 30 (on that arm's planet).
+_tb = cyl(0.30, PL0+0.4-JS, z0=JS, segs=16)
+carrier = carrier | add((_tb | move(8,0,0)) | add(_tb | move(12,0,0)) | add(_tb | move(16,0,0)) | add(_tb | move(30,0,0)) | radial(3))
