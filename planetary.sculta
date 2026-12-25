@@ -81,7 +81,6 @@ frame = extrude2d(_kpt, 0, FT)
 frame = frame | cut(cyl(ROOTR, 14.5, z0=-0.5, segs=128))
 frame = frame | cut(cone(ROOTR, ROOTR-3.0, 3.0, z0=10.2, segs=128))
 frame = frame | add(radial(_trsolid, ZR))
-frame = frame | cut(box(4.0, 3.0, 1.0, at=(0,40,FT-0.25)))
 frame = frame | color(0.27,0.30,0.36)
 
 # ---------- sun gear (input) ----------

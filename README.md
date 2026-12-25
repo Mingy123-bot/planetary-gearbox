@@ -44,7 +44,7 @@ Requires only `npx -y sculta-3d`. Outputs:
 | 8.4 … 10.0 | carrier = hub + 3 blades + 3 pins, as printed | 0.8 above the gears; blade bottoms 7.4 wide, flaring 45° to 10.6 |
 | → rests | carrier drops 0.4 onto the ring-gear tooth tops | final gap over the gears **0.4** |
 | 10.2 … 12.2 | frame top lip, 45° cone to r 36.0 | overhangs the blade ends (0.4 print gap) |
-| → 16.6 | carrier hub Ø19 (output knob, 12 flutes) | |
+| → 16.6 | carrier hub Ø19 (output knob, 12 flutes) | frame top face left plain (no index notch) |
 | → 23.0 | sun shaft Ø8 → knob Ø12 (input knob, 10 flutes) | |
 
 **Nothing needs support.** Every wall is vertical except two 45° cones (the frame lip and the
@@ -73,8 +73,7 @@ sun's knob), and every part starts on the bed:
   planets float 0.3 mm radially on their pins and self-centre too. The carrier is centred by
   the frame bore (0.20 mm).
 - Grip the knurled frame, turn the **Ø12 grey knob** (sun, input) — the **Ø19 orange knob**
-  (carrier, output) turns 5× slower. A blade end is the pointer, the notch on the frame's top
-  face is the index: 5 turns in = 1 turn out.
+  (carrier, output) turns 5× slower: 5 turns in = 1 turn out.
 
 ## Verification (run by ./build.sh, printed by the tool)
 
