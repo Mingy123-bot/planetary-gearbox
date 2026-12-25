@@ -41,7 +41,7 @@ Requires only `npx -y sculta-3d`. Outputs:
 |---|---|---|
 | 0 … 7.6 | sun, 3 planets | **on the bed**: bed footprint = the full gear disc |
 | 0 … 8.0 | ring (48T internal), part of the frame | ring teeth printed from z 0 too |
-| 8.4 … 10.0 | carrier = hub + 3 blades + 3 pins, as printed | 0.8 above the gears |
+| 8.4 … 10.0 | carrier = hub + 3 blades + 3 pins, as printed | 0.8 above the gears; blade bottoms 7.4 wide, flaring 45° to 10.6 |
 | → rests | carrier drops 0.4 onto the ring-gear tooth tops | final gap over the gears **0.4** |
 | 10.2 … 12.2 | frame top lip, 45° cone to r 36.0 | overhangs the blade ends (0.4 print gap) |
 | → 16.6 | carrier hub Ø19 (output knob, 12 flutes) | |
@@ -59,11 +59,11 @@ sun's knob), and every part starts on the bed:
   ring and did nothing. `g=1` in the eval output confirms the carrier is one shell now.)
 - **Carrier thrust**: the blade ends land on the ring-gear tooth tops (0.4 print gap, then a
   0.4 drop) — a flat sliding thrust face on the fixed frame, never on a rotating gear.
-- **6 breakaway tabs**, 2 per blade at its **outer corners** (r 34.3, y ±4.2), Ø0.9 × 1.0 mm,
-  standing on the planet tops: they hold the blade's first layer up so the printer can bridge
-  the 0.8 mm gap. Twist the input knob: the sun turns 5× and the planets 1.67× relative to the
-  carrier, so all six snap (~1–2 kgf·cm at the Ø12 knob by bending estimate). No tabs in the
-  middle of the blades any more.
+- **No tabs, no supports.** Each blade's first layer is only as wide as the pin in the planet
+  bore (7.4 mm) and flares at 45° to 10.6 mm by the top of the blade, so the only material
+  printed over air is three narrow keels, anchored by the 3 pins (which stand on the bed) and
+  by the blade ends (0.4 mm over the ring gear's tooth tops). The first turn is free — there is
+  nothing to shear any more.
 - **Sun retention**: the sun's gear top is 0.4 below the carrier after the drop, and its Ø12
   knob (cone r 4→6) cannot pass the carrier's Ø8.6 hub bore — the sun hangs on its own knob
   cone and cannot be pushed up through the carrier.
@@ -73,8 +73,8 @@ sun's knob), and every part starts on the bed:
   planets float 0.3 mm radially on their pins and self-centre too. The carrier is centred by
   the frame bore (0.20 mm).
 - Grip the knurled frame, turn the **Ø12 grey knob** (sun, input) — the **Ø19 orange knob**
-  (carrier, output) turns 5× slower. The rib on a blade is the pointer, the notch on the
-  frame's top face is the index: 5 turns in = 1 turn out.
+  (carrier, output) turns 5× slower. A blade end is the pointer, the notch on the frame's top
+  face is the index: 5 turns in = 1 turn out.
 
 ## Verification (run by ./build.sh, printed by the tool)
 
@@ -90,7 +90,7 @@ sun's knob), and every part starts on the bed:
 - **retention probes** (in-source; an empty intersection aborts the build): sun pushed down
   3 mm → caught by its knob cone in the hub bore; sun lifted 2 mm → caught by the carrier
   underside; planet pushed down 3 mm → caught by the pin head. All three intersect as required.
-- exported STL: 17 712 tris, 0 non-manifold edges, min z = 0.00, 37.4 cm³; carrier is 1 shell
+- exported STL: 17 360 tris, 0 non-manifold edges, min z = 0.00, 37.2 cm³; carrier is 1 shell
 
 ## How to print
 
@@ -98,10 +98,9 @@ sun's knob), and every part starts on the bed:
   them — see the Z stack), no brim. PLA or PETG.
 - Print in the exported orientation (frame knurl + gear faces on the bed, knobs up). Do not
   rotate.
-- Let it cool, then **twist the input knob** to shear the 6 breakaway tabs. The first movement
-  is stiff; after the snap everything turns freely. If the blade ends have fused to the ring
-  gear's tooth tops (the only 0.4 mm print gap left over solid), slice at 0.16 mm layers or
-  95 % flow — that gap is the one place where over-extrusion can weld two parts.
+- Let it cool, then turn the input knob. If the blade ends have fused to the ring gear's tooth
+  tops (the only 0.4 mm print gap left over solid), slice at 0.16 mm layers or 95 % flow — that
+  gap is the one place where over-extrusion can weld two parts.
 
 ## Deliberate approximations
 
@@ -110,7 +109,7 @@ sun's knob), and every part starts on the bed:
   sun/planets, 1.2 mm carrier (it rests on the ledge, so play is upward only).
 - Teeth are involute flanks truncated to a flat tip (no tip rounding), no root fillet, no
   profile shift. Contact ratio ≈ 1.6, fine for a hand-driven demo.
-- Breakaway tabs are sized by geometry, not by a measured break force; they are Ø0.9 × 1.0 mm
-  columns at the blade corners so a fingertip twist snaps them in bending.
+- Blade keels print over air (0.8 mm above the gear tops): the first layer is 7.4 mm wide, so
+  the strands are short but unsupported; a 45° flare starts immediately above them.
 - Knurls are straight vertical flutes cut with cylinder booleans; knobs are single-piece with
   their shafts.

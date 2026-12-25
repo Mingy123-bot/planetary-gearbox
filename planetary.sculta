@@ -9,9 +9,9 @@
 #                 -> drops 0.4 onto the ring-gear tooth tops: final gap over the gears 0.4
 #   z 10.2 .. 12.2 frame top lip overhangs the blade ends (45 deg, self-supporting)
 #   overall dia 88 x 23.0 tall. One piece print, no supports, no fasteners.
-# The carrier's first layer is 0.8 mm above the gear tops, so it is laid on 6 breakaway tabs
-# (0.9 mm columns at the two outer corners of each blade) and the 3 pins; the first turn of
-# the input knob shears the tabs (sun 5x, planets 1.67x relative to the carrier).
+# No tabs, no supports: each blade's first layer is only as wide as the pin that sits in the
+# planet bore (7.4 mm), flaring at 45 deg to 10.6 mm by the top of the blade. The blade ends
+# land on the ring-gear tooth tops (0.4 gap), the pins stand on the bed.
 units("mm")
 
 M   = 1.5
@@ -42,7 +42,8 @@ RO=44
 RK=42.4
 NFL=44
 ROUT=37.8       # arm ends clipped to this (0.2 inside the frame bore)
-RIMY=10.0       # arm width
+WB0=7.4         # blade bottom width = the pin diameter
+WB1=10.6        # blade top width (45 deg flare over the 1.6 mm blade height)
 
 def invf(a)=tan(a)-a
 def SI(j)=j if j<=NS else 2*NS+1-j
@@ -106,15 +107,15 @@ planet3 = planet3 | color(0.85,0.62,0.2)
 
 # ---------- carrier (output) ----------
 carrier = cyl(9.5, HB-PL0, z0=PL0, segs=96)
-carrier = carrier | add(box(33.3, RIMY, PL1-PL0, at=(21.4,0,(PL0+PL1)/2)) | radial(3))
+carrier = carrier | add(loft([(PL0, [(4.75,-WB0/2),(38.05,-WB0/2),(38.05,WB0/2),(4.75,WB0/2)]),
+                              (PL1, [(4.75,-WB1/2),(38.05,-WB1/2),(38.05,WB1/2),(4.75,WB1/2)])]) | radial(3))
 carrier = carrier | add(revolve([(0,0),(4.7,0),(4.7,0.5),(3.7,1.5),(3.7,PL1),(0,PL1)], segs=48) | radial(3, r=C))
 carrier = carrier | cut(cyl(4.3, HB-PL0+2, z0=PL0-1, segs=64))
 carrier = carrier | cut(cyl(0.8, 4.4, z0=12.6, segs=24) | radial(12, r=9.8))
-carrier = carrier | add(box(20, 3.0, 0.9, at=(22,0,PL1+0.2)))
 carrier = carrier | intersect(cyl(ROUT, 60, z0=-1, segs=128))
 carrier = carrier | color(0.82,0.35,0.16)
 
-# ---------- verification (carrier WITHOUT the breakaway tabs) ----------
+# ---------- verification ----------
 clearance(frame, carrier)
 clearance(frame, sun)
 clearance(frame, planet1)
@@ -200,9 +201,3 @@ _kd5 = _pl | rot(0,0,_PP+_sp) | move(C*cos(240*pi/180),C*sin(240*pi/180),0) | ro
 clearance(_ks5, frame); clearance(_ks5, _ka5); clearance(_ks5, _kb5)
 clearance(_ka5, frame); clearance(_kb5, frame); clearance(_kd5, frame)
 clearance(_kc5, _ks5); clearance(_kc5, _ka5); clearance(_kc5, frame)
-
-# ---------- breakaway tabs (fused to the carrier + the gear it sits on, ON PURPOSE) ----------
-# 0.9 mm columns at the two outer corners of each blade (34.0, +-4.2), from the planet
-# top (z 7.6) up into the blade (z 8.6).
-_tb = cyl(0.45, PL0+0.2-JS, z0=JS, segs=16)
-carrier = carrier | add((_tb | move(34.0,4.2,0)) | add(_tb | move(34.0,-4.2,0)) | radial(3))
