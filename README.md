@@ -43,7 +43,7 @@ Requires only `npx -y sculta-3d`. Outputs:
 | 0 … 2.9 | ring (48T internal), part of the frame | ring teeth printed from z 0 too |
 | 0 … 5.5 | 3 pins, part of the carrier | stand on the bed inside the planet bores |
 | 3.3 … 4.9 | carrier underside: 45° chamfer, three vertex pads, centre bore | chamfered from an inset triangle to the full one |
-| 4.9 … 11.5 | carrier body: triangle, vertices = the 3 planet centres (r 22.5) | **output**: grab the triangle |
+| 4.9 … 11.5 | carrier knob: plain **Ø19 cylinder** on the plate | **output**: the triangle stops at the plate |
 | 0 … 7.1 | frame: knurled ring, 48T internal gear, plain bore above the teeth | no lip, no notch |
 | → 17.9 | sun shaft Ø8 → Ø12 knob (10 flutes) | **input** knob, pokes out of the carrier bore |
 
@@ -52,18 +52,19 @@ carrier's underside chamfer), and every part starts on the bed:
 
 - **Gears on the bed** — sun, planets and ring teeth all start at z 0; no gear has a first
   layer over air.
-- **Carrier = one triangle plate**, no blades, no ring, no hub circle. Its vertices sit on the
-  three planet centres (r 22.5) and each vertex has a Ø9.4 pad that covers that planet's bore;
-  the 3 pins stand on the bed through the bores and up into the plate. Underside chamfered 45°
-  from an inset triangle (r 19.3) so the first layer over air is a small triangle, not a
-  39 mm-wide sheet. `g=1` in the eval output — one shell.
+- **Carrier = a 1.6 mm triangular plate + a plain Ø19 cylinder on top**, no blades, no ring.
+  The triangle's vertices sit on the three planet centres (r 22.5) and each vertex has a Ø9.4
+  pad covering that planet's bore; the 3 pins stand on the bed through the bores up into the
+  pads. Plate underside chamfered 45° from an inset triangle (r 19.3) so the first layer over
+  air is a small triangle. Above the pads / plate top (z 4.9) there is **no triangle** — just
+  the cylinder, which is what you turn. `g=1` in the eval output — one shell.
 - **Sun retention**: the Ø8.6 centre bore of the triangle takes the sun's shaft; the sun's Ø12
   knob (cone r 4→6) cannot pass it.
 - **Planet retention**: each planet's bore has a 45° bottom shoulder (r 5.0 → 4.0) over the pin's
   Ø9.4 head.
 - The carrier is centred by the Ø8.6 bore on the sun's shaft and by the 3 pins in the planet
   bores; planets float 0.3 mm radially on their pins and self-centre.
-- Grip the knurled frame, turn the **Ø12 grey knob** (sun, input) — the **orange triangle**
+- Grip the knurled frame, turn the **Ø12 grey knob** (sun, input) — the **orange Ø19 cylinder**
   (carrier, output) turns 5× slower: 5 turns in = 1 turn out.
 
 **Two consequences of cutting the blades back** (they used to reach the frame):
@@ -89,7 +90,7 @@ carrier's underside chamfer), and every part starts on the bed:
 - **retention probes** (in-source; an empty intersection aborts the build): sun pushed down
   3 mm → caught by its knob cone in the centre bore; sun lifted 2 mm → caught by the carrier
   underside; planet pushed down 3 mm → caught by the pin head. All three intersect as required.
-- exported STL: 17 244 tris, 0 non-manifold edges, min z = 0.00, 21.3 cm³ (Ø88 × 17.9); carrier is 1 shell
+- exported STL: 17 178 tris, 0 non-manifold edges, min z = 0.00, 18.8 cm³ (Ø88 × 17.9); carrier is 1 shell
 
 ## How to print
 
