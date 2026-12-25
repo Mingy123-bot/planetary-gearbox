@@ -3,15 +3,15 @@
 # Kinematics: Zr = Zs + 2*Zp -> 48 = 12 + 2*18 ; 3 planets at 120deg: (Zs+Zp)/3 = 10 integer
 #
 # NO FLOOR, NO SLICER SUPPORTS: every part of the train starts on the bed.
-#   z 0 .. 7.6    sun + 3 planets (bed footprint = their full gear discs)
-#   z 0 .. 8.0    ring: 48 internal teeth, part of the frame
-#   z 8.4 .. 10.0 carrier as printed: hub + 3 blades (r 5..37.8) + 3 pins, 0.8 above the gears
-#                 -> drops 0.4 onto the ring-gear tooth tops: final gap over the gears 0.4
-#   z 10.2 .. 12.2 frame top lip overhangs the blade ends (45 deg, self-supporting)
-#   overall dia 88 x 23.0 tall. One piece print, no supports, no fasteners.
-# No tabs, no supports: each blade's first layer is only as wide as the pin that sits in the
-# planet bore (7.4 mm), flaring at 45 deg to 10.6 mm by the top of the blade. The blade ends
-# land on the ring-gear tooth tops (0.4 gap), the pins stand on the bed.
+#   z 0 .. 2.5    sun + 3 planets (bed footprint = their full gear discs)
+#   z 0 .. 2.9    ring: 48 internal teeth, part of the frame
+#   z 3.3 .. 11.5 carrier: triangular plate, vertices = the 3 planet centres (r 22.5), each
+#                 vertex padded to cover the planet bore; Ø8.6 centre bore keeps the sun's knob
+#                 captive; underside chamfered 45 deg over 3.3..4.9. 3 pins stand on the bed.
+#   z 0 .. 7.1    frame: knurled ring + 48T internal gear, plain bore above the teeth
+#   z -> 17.9     sun input knob.  overall dia 88 x 17.9 tall. One piece print, no supports.
+# No tabs. The carrier now rests on the gear tops (no blade reaches the frame) and nothing
+# overhangs it, so the train can be lifted out of the frame.
 units("mm")
 
 M   = 1.5
@@ -32,18 +32,15 @@ ROOTP = RPP - 1.25*M
 TIPR  = RPR - 1.0*M
 ROOTR = 38.0
 C   = RPS + RPP
-JS=7.6          # sun / planet gear top
-JR=8.0          # ring gear top
-PL0=8.4         # carrier underside as printed (drops 0.4 onto the ring-gear tooth tops)
-PL1=10.0        # carrier plate top
-FT=12.2         # frame top
-HB=16.6         # carrier hub (output knob) top
+JS=2.5          # sun / planet gear top (1/3 of the old 7.6)
+JR=2.9          # ring gear top
+PL0=3.3         # carrier underside as printed (0.8 above the gear tops)
+PL1=4.9         # carrier chamfer top
+FT=7.1          # frame top
+HB=11.5         # carrier triangle top (output knob)
 RO=44
 RK=42.4
 NFL=44
-ROUT=37.8       # arm ends clipped to this (0.2 inside the frame bore)
-WB0=7.4         # blade bottom width = the pin diameter
-WB1=10.6        # blade top width (45 deg flare over the 1.6 mm blade height)
 
 def invf(a)=tan(a)-a
 def SI(j)=j if j<=NS else 2*NS+1-j
@@ -79,15 +76,14 @@ _trsolid= extrude2d(_tring, 0, JR)
 _kpt = [ ( (RO if k%2==0 else RK)*cos(k*pi/NFL), (RO if k%2==0 else RK)*sin(k*pi/NFL) ) for k in range(2*NFL) ]
 frame = extrude2d(_kpt, 0, FT)
 frame = frame | cut(cyl(ROOTR, 14.5, z0=-0.5, segs=128))
-frame = frame | cut(cone(ROOTR, ROOTR-3.0, 3.0, z0=10.2, segs=128))
 frame = frame | add(radial(_trsolid, ZR))
 frame = frame | color(0.27,0.30,0.36)
 
 # ---------- sun gear (input) ----------
 sun = cyl(ROOTS-0.1, JS, z0=0, segs=96)
 sun = sun | add(radial(_tsolid, ZS))
-sun = sun | add(revolve([(0,0),(4.0,0),(4.0,17.0),(6.0,19.0),(6.0,23.0),(0,23.0)], segs=96))
-sun = sun | cut(cyl(0.9, 4.0, z0=19.0, segs=24) | radial(10, r=6.3))
+sun = sun | add(revolve([(0,0),(4.0,0),(4.0,11.9),(6.0,13.9),(6.0,17.9),(0,17.9)], segs=96))
+sun = sun | cut(cyl(0.9, 4.0, z0=13.9, segs=24) | radial(10, r=6.3))
 sun = sun | color(0.78,0.79,0.82)
 
 # ---------- planet proto (3 copies) ----------
@@ -105,13 +101,18 @@ planet2 = planet2 | color(0.85,0.62,0.2)
 planet3 = planet3 | color(0.85,0.62,0.2)
 
 # ---------- carrier (output) ----------
-carrier = cyl(9.5, HB-PL0, z0=PL0, segs=96)
-carrier = carrier | add(loft([(PL0, [(4.75,-WB0/2),(38.05,-WB0/2),(38.05,WB0/2),(4.75,WB0/2)]),
-                              (PL1, [(4.75,-WB1/2),(38.05,-WB1/2),(38.05,WB1/2),(4.75,WB1/2)])]) | radial(3))
-carrier = carrier | add(revolve([(0,0),(4.7,0),(4.7,0.5),(3.7,1.5),(3.7,PL1),(0,PL1)], segs=48) | radial(3, r=C))
+# triangle whose 3 vertices sit on the planet centres; each vertex pad covers that planet's
+# bore (the pin goes through it). underside chamfered 45 deg so the first layer is a smaller
+# triangle, not a 39 mm-wide sheet over air. centre bore r4.3 keeps the sun's knob captive.
+_TR  = C
+_TR0 = C-3.2          # inset so the 45 deg chamfer spans PL0..PL1
+_tri  = [(_TR,0), (_TR*cos(2*pi/3), _TR*sin(2*pi/3)), (_TR*cos(4*pi/3), _TR*sin(4*pi/3))]
+_tri0 = [(_TR0,0), (_TR0*cos(2*pi/3), _TR0*sin(2*pi/3)), (_TR0*cos(4*pi/3), _TR0*sin(4*pi/3))]
+carrier = extrude2d(_tri, PL0, HB)
+carrier = carrier | intersect(loft([(PL0, _tri0), (PL1, _tri), (HB, _tri)]))
+carrier = carrier | add(cyl(4.7, PL1-PL0, z0=PL0, segs=48) | radial(3, r=C))
+carrier = carrier | add(revolve([(0,0),(4.7,0),(4.7,0.5),(3.7,1.5),(3.7,PL1+0.6),(0,PL1+0.6)], segs=48) | radial(3, r=C))
 carrier = carrier | cut(cyl(4.3, HB-PL0+2, z0=PL0-1, segs=64))
-carrier = carrier | cut(cyl(0.8, 4.4, z0=12.6, segs=24) | radial(12, r=9.8))
-carrier = carrier | intersect(cyl(ROUT, 60, z0=-1, segs=128))
 carrier = carrier | color(0.82,0.35,0.16)
 
 # ---------- verification ----------
